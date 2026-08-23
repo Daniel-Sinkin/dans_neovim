@@ -18,6 +18,51 @@ local P = require 'custom.dans_frontend_cpp.parse'
 
 local DESIG_QUERY = [[(field_designator) @fd]]
 
+-- Display width of the source prefix ending at byte column `end_col`, after the
+-- frontend extmarks already installed on that row. This lets a list whose first
+-- pair shares its declaration row inherit real prefix transforms (for example,
+-- concealed leading `const `) without duplicating every other module's spelling
+-- rules here. The designated namespace is included: an inner list can begin in
+-- an outer pair whose own conceal/inline edits have already been emitted.
+local function rendered_prefix_width(bufnr, row0, line, end_col)
+  local hidden, replacement_at, inline = {}, {}, {}
+  for name, id in pairs(vim.api.nvim_get_namespaces()) do
+    if name:match '^ds_' then
+      local marks = vim.api.nvim_buf_get_extmarks(bufnr, id, { row0, 0 }, { row0, end_col }, { details = true })
+      for _, mark in ipairs(marks) do
+        local col, detail = mark[3], mark[4]
+        if col < end_col and detail.conceal ~= nil and detail.end_col and (detail.end_row == nil or detail.end_row == row0) then
+          for byte = col, math.min(end_col, detail.end_col) - 1 do
+            hidden[byte] = true
+          end
+          if detail.conceal ~= '' then
+            replacement_at[col] = detail.conceal
+          end
+        end
+        if col < end_col and detail.virt_text_pos == 'inline' then
+          for _, chunk in ipairs(detail.virt_text or {}) do
+            inline[col] = (inline[col] or '') .. chunk[1]
+          end
+        end
+      end
+    end
+  end
+
+  local shown = {}
+  for col = 0, end_col - 1 do
+    if inline[col] then
+      shown[#shown + 1] = inline[col]
+    end
+    if replacement_at[col] then
+      shown[#shown + 1] = replacement_at[col]
+    end
+    if not hidden[col] then
+      shown[#shown + 1] = line:sub(col + 1, col + 1)
+    end
+  end
+  return vim.fn.strdisplaywidth(table.concat(shown))
+end
+
 -- Rows whose first token is an operator belonging to a multiline binary value.
 -- Only these rows track the rendered value column. Re-indenting every row in the
 -- value also catches nested aggregates/calls, and each enclosing designated pair
@@ -95,6 +140,9 @@ local function refresh(bufnr)
   end
   -- Per-list cache: a multi-line aggregate aligns its `=` (like struct fields);
   -- a single-line one stays tight (`field=value`). maxw = widest field name.
+  -- field_col is the first direct pair's rendered column. When that pair shares
+  -- an opener row with a concealed prefix, direct continuation pairs follow this
+  -- column instead of preserving the now-stale source indentation.
   local list_info = {}
   local function list_meta(pair)
     local list = pair:parent()
@@ -106,20 +154,28 @@ local function refresh(bufnr)
     if list_info[key] then
       return list_info[key]
     end
-    local maxw = 0
+    local maxw, anchor_row, anchor_col = 0, nil, nil
     if lsr ~= ler then
       for child in list:iter_children() do
         if child:type() == 'initializer_pair' then
           for d in child:iter_children() do
             if d:type() == 'field_designator' then
-              local _, dc, _, dec = d:range()
+              local dr, dc, _, dec = d:range()
+              if anchor_row == nil then
+                anchor_row, anchor_col = dr, dc
+              end
               maxw = math.max(maxw, dec - dc - 1) -- field width (minus the dot)
             end
           end
         end
       end
     end
-    local meta = { multiline = lsr ~= ler, maxw = maxw }
+    local field_col = anchor_col
+    if anchor_row ~= nil then
+      local anchor_line = vim.api.nvim_buf_get_lines(bufnr, anchor_row, anchor_row + 1, false)[1] or ''
+      field_col = rendered_prefix_width(bufnr, anchor_row, anchor_line, anchor_col)
+    end
+    local meta = { multiline = lsr ~= ler, maxw = maxw, anchor_row = anchor_row, field_col = field_col }
     list_info[key] = meta
     return meta
   end
@@ -153,6 +209,22 @@ local function refresh(bufnr)
           pcall(vim.api.nvim_buf_set_extmark, bufnr, ns, sr, sc, { end_col = sc + 1, conceal = '' })
           -- muted hint color on the field name
           pcall(vim.api.nvim_buf_set_extmark, bufnr, ns, sr, sc + 1, { end_col = fec, hl_group = 'DansHint' })
+          local meta = list_meta(pair)
+          local lead = #(line:match '^%s*' or '')
+          if meta.multiline and meta.anchor_row and sr > meta.anchor_row and sc == lead then
+            local source_col = vim.fn.strdisplaywidth(line:sub(1, sc))
+            if meta.field_col ~= source_col then
+              if sc > 0 then
+                pcall(vim.api.nvim_buf_set_extmark, bufnr, ns, sr, 0, { end_col = sc, conceal = '' })
+              end
+              if meta.field_col > 0 then
+                pcall(vim.api.nvim_buf_set_extmark, bufnr, ns, sr, sc, {
+                  virt_text = { { string.rep(' ', meta.field_col), 'Normal' } },
+                  virt_text_pos = 'inline',
+                })
+              end
+            end
+          end
           if single and P.field_eq(P.access_tail(value), field) then
             -- pun: `.center = center` / `.center = cfg.center` / `.messageSeverity =
             -- message_severity` -> `center` (the value's last access names the field
@@ -161,7 +233,6 @@ local function refresh(bufnr)
           else
             local eqcol = fec + eqs - 1
             local valstart = fec + eqe
-            local meta = list_meta(pair)
             -- hide the original space(s) before `=` either way.
             if eqcol > fec then
               pcall(vim.api.nvim_buf_set_extmark, bufnr, ns, sr, fec, { end_col = eqcol, conceal = '' })
@@ -182,7 +253,9 @@ local function refresh(bufnr)
             -- indentation; rewriting all of their rows compounds at every nesting
             -- level and can also reorder inline transforms such as `static_cast`.
             if not single and meta.multiline then
-              local valcol = sc + meta.maxw + 3 -- indent + padded field + ` = `
+              local direct_continuation = meta.anchor_row and sr > meta.anchor_row and sc == lead
+              local field_col = direct_continuation and meta.field_col or rendered_prefix_width(bufnr, sr, line, sc)
+              local valcol = field_col + meta.maxw + 3 -- rendered indent + padded field + ` = `
               local values = pair:field 'value'
               local operator_rows = leading_binary_operator_rows(values and values[1], sr)
               for cl = sr + 1, per do

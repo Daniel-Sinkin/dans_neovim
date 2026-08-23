@@ -435,6 +435,7 @@ end
 -- feature's exact rendering spec: the focused feature tests own spelling, while
 -- this matrix proves that a transformed row becomes source-exact in Visual mode
 -- and returns byte-for-byte to its prior presentation immediately after Escape.
+local primitive_field_indent = string.rep(' ', #'    auto primitive_geometry = PrimitiveGeometry{')
 local roundtrips = {
   {
     name = 'declaration overlay',
@@ -520,6 +521,32 @@ local roundtrips = {
       { line = 9, text = '                dimension' },
       { line = 10, text = '            })' },
       { line = 11, text = '        },' },
+    },
+  },
+  {
+    name = 'inline-first designated list follows rendered opener width',
+    lines = {
+      '// park',
+      'void f() {',
+      '    const auto primitive_geometry = PrimitiveGeometry{.num_samples = config.num_samples,',
+      '                                                      .num_sites = geometry.num_sites,',
+      '                                                      .compact_count = geometry.compact_count,',
+      '                                                      .virtual_rows = dimensions.virtual_rows,',
+      '                                                      .chunk_rows = dimensions.chunk_rows,',
+      '                                                      .slab_width = dimensions.slab_width,',
+      '                                                      .use_tf32 = config.settings.use_tf32};',
+      '}',
+    },
+    target = 3,
+    selection_end = 10,
+    expect_display = {
+      { line = 3, text = '    auto primitive_geometry = PrimitiveGeometry{num_samples,' },
+      { line = 4, text = primitive_field_indent .. 'num_sites,' },
+      { line = 5, text = primitive_field_indent .. 'compact_count,' },
+      { line = 6, text = primitive_field_indent .. 'virtual_rows,' },
+      { line = 7, text = primitive_field_indent .. 'chunk_rows,' },
+      { line = 8, text = primitive_field_indent .. 'slab_width,' },
+      { line = 9, text = primitive_field_indent .. 'use_tf32};' },
     },
   },
   {
