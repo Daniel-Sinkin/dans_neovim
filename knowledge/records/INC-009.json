@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "INC-009",
+  "kind": "incident",
+  "status": "resolved",
+  "title": "Error recovery turned multiplication into a pointer caret",
+  "summary": "A temporarily invalid declaration-shaped CUDA edit caused Tree-sitter to classify an expression star as a pointer declarator, so leaving the row displayed multiplication as a caret.",
+  "details": [
+    "The reported const auto phys_val[spin] += value * cf64{row}; row displayed value ^ cf64{row} after the cursor left it.",
+    "Tree-sitter emitted an ERROR for the compound-assignment left side, then recovered the later * cf64{row} fragment as the declaration's pointer init_declarator.",
+    "pointer.lua trusted every pointer_declarator capture even when its nearest declaration owner contained a syntax error.",
+    "The correction leaves pointer captures inside error-recovered declaration or type owners raw until the syntax becomes unambiguous.",
+    "Valid pointer declarations still use carets, while multiplication, source bytes, and source-row identity remain unchanged through the edit and cursor transition."
+  ],
+  "scope": ["cpp-frontend/types", "cuda-frontend/types", "frontend-lifecycle"],
+  "tags": ["pointer-caret", "multiplication", "partial-syntax", "treesitter-recovery", "live-edit", "regression"],
+  "provenance": [
+    {
+      "kind": "owner",
+      "reference": "conversation 2026-08-23 phys_val compound-assignment report",
+      "note": "Owner supplied the concrete row and identified the incorrect caret at its multiplication operator."
+    },
+    {
+      "kind": "code",
+      "reference": "lua/custom/dans_frontend_cpp/pointer.lua::PTR_QUERY and in_syntax_recovery",
+      "note": "The pointer query captured Tree-sitter's recovered pointer_declarator; the declaration-level error guard now rejects that ambiguous capture."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "reference": "tests/frontend_interaction_spec.lua recovered multiplication edit case",
+      "claim": "A valid CUDA row is edited into the exact reported partial syntax, then CursorMoved repaints it and verifies that the star, source bytes, and row count remain exact."
+    },
+    {
+      "kind": "test",
+      "reference": "tests/frontend_spec.lua, tests/type_grammar_spec.lua, and tests/cstring_raw_spec.lua",
+      "claim": "Valid raw pointers, structured pointer types, and CString pointer levels continue to render their accepted caret spellings."
+    }
+  ],
+  "relations": [
+    { "type": "resolved_by", "target": "CMP-002" },
+    { "type": "relates_to", "target": "BHV-005" },
+    { "type": "relates_to", "target": "INC-008" },
+    { "type": "constrained_by", "target": "INV-001" },
+    { "type": "constrained_by", "target": "INV-002" }
+  ],
+  "retrieval": {
+    "aliases": ["multiplication became caret", "value caret cf64", "pointer declarator error recovery", "phys_val spin compound assignment"],
+    "questions": [
+      "Why did value * cf64 display as value ^ cf64 after leaving the row?",
+      "How does the pointer renderer handle Tree-sitter recovery during an incomplete edit?",
+      "Can a recovered pointer_declarator change a multiplication operator?"
+    ]
+  },
+  "last_verified": {
+    "date": "2026-08-23",
+    "revision": "current worktree",
+    "method": "Exact parse recovery and rendered caret reproduced, then corrected with a declaration-level syntax guard and verified through deterministic edit, CursorMoved, source-byte, row-count, and valid-pointer regressions."
+  }
+}

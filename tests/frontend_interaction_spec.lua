@@ -430,6 +430,35 @@ do
   check('overlay value color interaction preserves source bytes', session:assert_source_unchanged())
 end
 
+-- Tree-sitter may recover a temporarily invalid declaration-shaped edit by
+-- treating an expression `*` as a pointer_declarator.  Leaving the edited row
+-- must not let that recovery artifact turn multiplication into a caret.
+do
+  local recovered = '    const auto phys_val[spin] += value * cf64{row};'
+  local session = H.open {
+    filetype = 'cuda',
+    name = '/tmp/dans_frontend_recovered_multiplication.cu',
+    lines = {
+      '// park',
+      'auto accumulate() -> void {',
+      '    const auto phys_val = value * cf64{row};',
+      '}',
+    },
+    cursor = 3,
+  }
+
+  vim.api.nvim_buf_set_lines(session.buf, 2, 3, false, { recovered })
+  vim.cmd 'doautocmd TextChanged'
+  check_equal('recovered multiplication edit is raw while revealed', session:display(3), recovered)
+
+  vim.cmd 'normal! 2k'
+  vim.cmd 'doautocmd CursorMoved'
+  vim.wait(30)
+  check_equal('recovered multiplication stays a star after leaving the row', session:display(3), recovered)
+  check_equal('recovered multiplication edit preserves source bytes', session:source(3), recovered)
+  check_equal('recovered multiplication edit preserves source rows', vim.api.nvim_buf_line_count(session.buf), 4)
+end
+
 -- Every character-changing renderer must obey the same reveal round-trip. These
 -- cases intentionally assert the lifecycle contract rather than duplicating each
 -- feature's exact rendering spec: the focused feature tests own spelling, while

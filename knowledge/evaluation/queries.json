@@ -175,6 +175,11 @@
       "id": "RQ-LOOKUP-036",
       "query": "Does the k_ prefix remain visible, what color is the remaining constant name, and does cursor reveal restore the source?",
       "expected": ["DEC-020", "BHV-009"]
+    },
+    {
+      "id": "RQ-LOOKUP-037",
+      "query": "Why did multiplication in value * cf64 turn into a pointer caret after leaving a partially edited row?",
+      "expected": ["INC-009", "BHV-005"]
     }
   ]
 }

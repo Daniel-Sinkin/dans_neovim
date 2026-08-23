@@ -48,6 +48,11 @@
       "kind": "test",
       "reference": "tests/type_grammar_spec.lua",
       "claim": "A 5x5 wrapper-pair matrix, 125-row rendered corpus, reported constructor, color roles, exact namespaces, module toggles, and Visual lifecycle are pinned."
+    },
+    {
+      "kind": "test",
+      "reference": "tests/frontend_interaction_spec.lua recovered multiplication edit case",
+      "claim": "A Tree-sitter error-recovery transition cannot turn an expression star into a pointer caret after CursorMoved repaints the edited row."
     }
   ],
   "relations": [
@@ -57,6 +62,7 @@
     { "type": "relates_to", "target": "DEC-004" },
     { "type": "implements", "target": "DEC-015" },
     { "type": "implements", "target": "DEC-016" },
+    { "type": "relates_to", "target": "INC-009" },
     { "type": "relates_to", "target": "QST-008" }
   ],
   "retrieval": {
@@ -68,8 +74,8 @@
     ]
   },
   "last_verified": {
-    "date": "2026-07-18",
+    "date": "2026-08-23",
     "revision": "current worktree",
-    "method": "Recursive grammar and every rendering consumer reviewed, then verified with focused interaction tests, a generated 125-row real-render corpus, style-lab RGB captures, and the full repository suite."
+    "method": "Recursive grammar and every rendering consumer reviewed, including error-recovered pointer captures, then verified with focused interaction tests, a generated 125-row real-render corpus, style-lab RGB captures, and the full repository suite."
   }
 }

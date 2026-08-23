@@ -2,7 +2,7 @@
 
 Generated from canonical JSON records by `tools/knowledge.py build`; do not edit manually.
 
-Records: 68 · source digest: `acae82359dfdaf80e368b2d58863f15d6d69c71e0cc8614a92a9fb0d023ccf96`
+Records: 69 · source digest: `14618b5b1a3729bfd8c4bb0e0d40fb640b29a775a06cf846005d607593b1186e`
 
 | id | kind | status | title | summary |
 |---|---|---|---|---|
@@ -64,6 +64,7 @@ Records: 68 · source digest: `acae82359dfdaf80e368b2d58863f15d6d69c71e0cc8614a9
 | [INC-006](records/INC-006.json) | incident | resolved | CUDA aliases rewrote identifiers inside include paths | The raw exact-alias pass treated angle-bracket header names as code, causing #include <cuComplex.h> to display incorrectly as #include <cf32.h>. |
 | [INC-007](records/INC-007.json) | incident | resolved | Smart-pointer aliases overlapped flipped constructor parameters | Generic $up/$sp aliases and whole-parameter movement both decorated std::unique_ptr and std::shared_ptr constructor parameters, producing broken mixed spellings instead of the compact ownership type. |
 | [INC-008](records/INC-008.json) | incident | resolved | Incomplete namespace types crashed cursor repaint | Leaving a CUDA source row containing a temporarily incomplete namespace-qualified template argument caused the presentation frontend to index a nil display name during CursorMoved. |
+| [INC-009](records/INC-009.json) | incident | resolved | Error recovery turned multiplication into a pointer caret | A temporarily invalid declaration-shaped CUDA edit caused Tree-sitter to classify an expression star as a pointer declarator, so leaving the row displayed multiplication as a caret. |
 | [INV-001](records/INV-001.json) | invariant | accepted | Non-folding transforms preserve source-row identity | Only folding may change which source rows are displayed; every other frontend transform preserves one displayed row per source row. |
 | [INV-002](records/INV-002.json) | invariant | accepted | The language frontend is presentation-only | C, C++, and CUDA source-buffer bytes are never rewritten merely to obtain the frontend spelling. |
 | [QST-001](records/QST-001.json) | question | resolved | Should concrete parameter constness adopt the compact const-default model? | Resolved in favor of const-default concrete lvalue references; pointer pointee and pointer-object constness remain explicit and independent. |

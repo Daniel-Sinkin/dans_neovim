@@ -119,6 +119,37 @@ local function is_cstyle_return(node)
   return dt == 'declaration' or dt == 'function_definition' or dt == 'field_declaration'
 end
 
+-- Tree-sitter can recover a broken declaration by inventing a pointer
+-- declarator from a later expression star.  For example, while editing
+--
+--   const auto values[i] += scale * Complex{row};
+--
+-- the left side becomes an ERROR and `* Complex{row}` is parsed as the
+-- declaration's init_declarator.  A pointer capture is trustworthy only when
+-- its nearest declaration/type owner is error-free; otherwise leaving the row
+-- would turn multiplication into a caret.  Keeping partial syntax raw is also
+-- the safer behavior for live edits generally.
+local function in_syntax_recovery(node)
+  local current = node
+  while current do
+    local kind = current:type()
+    if kind == 'ERROR' then
+      return true
+    end
+    if kind == 'declaration'
+      or kind == 'field_declaration'
+      or kind == 'parameter_declaration'
+      or kind == 'optional_parameter_declaration'
+      or kind == 'type_definition'
+      or kind == 'type_descriptor'
+    then
+      return current:has_error()
+    end
+    current = current:parent()
+  end
+  return false
+end
+
 local function refresh(bufnr)
   if not vim.api.nvim_buf_is_valid(bufnr) then
     return
@@ -223,7 +254,12 @@ local function refresh(bufnr)
   if okp and pq then
     for _, node in pq:iter_captures(root, bufnr, s0, e0) do
       local sr, sc, _, ec = node:range()
-      if not skip.skip(sr) and not in_reorder(sr, sc) and not param_skip(node) and not is_cstyle_return(node) then
+      if not skip.skip(sr)
+        and not in_reorder(sr, sc)
+        and not param_skip(node)
+        and not is_cstyle_return(node)
+        and not in_syntax_recovery(node)
+      then
         pcall(vim.api.nvim_buf_set_extmark, bufnr, ns, sr, sc, {
           end_col = ec,
           conceal = '',

@@ -8,7 +8,7 @@
   "details": [
     "view.lua owns full-line declaration overlays and delegates source analysis to parse.lua and chunk construction to render.lua.",
     "aliases.lua owns keyword aliases, function-parameter movement including packed multiline rows, changedtick-keyed C-style function layout facts, function return rewriting, and raw exact CUDA symbol transforms; parse.lua supplies the same exact tables to structured renderers.",
-    "parse.lua owns the balanced recursive semantic type grammar and render.lua maps its roles to spelling and color; pointer.lua applies the same grammar to outermost raw templates outside overlay- and flipped-parameter-owned rows.",
+    "parse.lua owns the balanced recursive semantic type grammar and render.lua maps its roles to spelling and color; pointer.lua applies the same grammar to outermost raw templates outside overlay- and flipped-parameter-owned rows and rejects pointer captures owned by error-recovered declarations or types.",
     "designated.lua, logic.lua, macro_def.lua, special_members.lua, enum_align.lua, and arrow_align.lua own focused raw-line transforms.",
     "markers.lua owns library-prefix conceal and window-local category highlighting; highlights.lua owns shared highlight definitions.",
     "ppif.lua and fold.lua analyze platform branches and fold structure; scope.lua and overlay_hl.lua provide interaction highlighting; lint.lua reports frontend-specific hazards.",
@@ -50,6 +50,7 @@
     { "type": "constrained_by", "target": "INV-001" },
     { "type": "constrained_by", "target": "INV-002" },
     { "type": "implemented_by", "target": "CMP-001" },
+    { "type": "resolves", "target": "INC-009" },
     { "type": "tested_by", "target": "CMP-003" }
   ],
   "retrieval": {
@@ -62,8 +63,8 @@
     ]
   },
   "last_verified": {
-    "date": "2026-07-18",
+    "date": "2026-08-23",
     "revision": "current worktree",
-    "method": "Static module/namespace audit plus focused interaction coverage of shared include ownership, exact CUDA aliases, recursive semantic types, and dependent module toggles."
+    "method": "Static module/namespace audit plus focused interaction coverage of shared include ownership, exact CUDA aliases, recursive semantic types, error-recovered pointer captures, and dependent module toggles."
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "records_sha256": "acae82359dfdaf80e368b2d58863f15d6d69c71e0cc8614a92a9fb0d023ccf96",
-  "record_count": 68,
+  "records_sha256": "14618b5b1a3729bfd8c4bb0e0d40fb640b29a775a06cf846005d607593b1186e",
+  "record_count": 69,
   "records": [
     {
       "id": "BHV-001",
@@ -205,6 +205,10 @@
         {
           "type": "implements",
           "target": "DEC-016"
+        },
+        {
+          "type": "relates_to",
+          "target": "INC-009"
         },
         {
           "type": "relates_to",
@@ -706,6 +710,10 @@
         {
           "type": "implemented_by",
           "target": "CMP-001"
+        },
+        {
+          "type": "resolves",
+          "target": "INC-009"
         },
         {
           "type": "tested_by",
@@ -2231,6 +2239,49 @@
         }
       ],
       "path": "records/INC-008.json"
+    },
+    {
+      "id": "INC-009",
+      "kind": "incident",
+      "status": "resolved",
+      "title": "Error recovery turned multiplication into a pointer caret",
+      "summary": "A temporarily invalid declaration-shaped CUDA edit caused Tree-sitter to classify an expression star as a pointer declarator, so leaving the row displayed multiplication as a caret.",
+      "scope": [
+        "cpp-frontend/types",
+        "cuda-frontend/types",
+        "frontend-lifecycle"
+      ],
+      "tags": [
+        "pointer-caret",
+        "multiplication",
+        "partial-syntax",
+        "treesitter-recovery",
+        "live-edit",
+        "regression"
+      ],
+      "relations": [
+        {
+          "type": "resolved_by",
+          "target": "CMP-002"
+        },
+        {
+          "type": "relates_to",
+          "target": "BHV-005"
+        },
+        {
+          "type": "relates_to",
+          "target": "INC-008"
+        },
+        {
+          "type": "constrained_by",
+          "target": "INV-001"
+        },
+        {
+          "type": "constrained_by",
+          "target": "INV-002"
+        }
+      ],
+      "path": "records/INC-009.json"
     },
     {
       "id": "INV-001",
