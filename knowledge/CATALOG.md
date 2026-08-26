@@ -2,7 +2,7 @@
 
 Generated from canonical JSON records by `tools/knowledge.py build`; do not edit manually.
 
-Records: 69 · source digest: `14618b5b1a3729bfd8c4bb0e0d40fb640b29a775a06cf846005d607593b1186e`
+Records: 69 · source digest: `4b69927fc45b8264bf9b722e4722cd57a1037a83c6018e0858faa6a4ad206999`
 
 | id | kind | status | title | summary |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Records: 69 · source digest: `14618b5b1a3729bfd8c4bb0e0d40fb640b29a775a06cf8460
 | [CMP-005](records/CMP-005.json) | component | accepted | Typed semantic project factbase | Verified project knowledge is stored as typed JSON records with provenance, evidence, relationships, lifecycle status, lexical retrieval, embeddings, and evaluation queries. |
 | [CMP-006](records/CMP-006.json) | component | accepted | Frontend performance containment and repaint coalescing | Rendering work is bounded to visible rows plus a margin, cold large-buffer parsing is deferred, repeated lifecycle events are deduplicated, and scrolling repaints once after a burst. |
 | [CMP-007](records/CMP-007.json) | component | superseded | C++ shorthand authoring is the inverse of the read frontend | Space-triggered dollar forms expand into real C++ while the presentation frontend renders many of those stored forms back into the compact visual language. |
-| [CMP-008](records/CMP-008.json) | component | observed | First-party Neovim workflow module map | The repository is a personal Neovim system whose custom modules extend beyond the C++ frontend into conventional language support, authoring, diagnostics, navigation, profiling, assembly, project indexing, protection, menus, and Julia presentation. |
+| [CMP-008](records/CMP-008.json) | component | observed | First-party Neovim workflow module map | The repository is a personal Neovim system whose custom modules extend beyond the C++ frontend into conventional language support, authoring, diagnostics, navigation, profiling, assembly, project indexing, protection, menus, Julia presentation, and repository-pinned formatting. |
 | [CMP-009](records/CMP-009.json) | component | accepted | First-party C++ authoring engine | cpp_authoring.lua is the sole interactive owner for structured templates, the dollar type language, live suggestions, include edits, and placeholder navigation. |
 | [CMP-010](records/CMP-010.json) | component | accepted | Shared C++ tooling context and process lifecycle | Assembly, probes, and generated-result UIs share compile-database discovery, argument sanitation, Tree-sitter context, latest-result-wins jobs, and scratch-window primitives. |
 | [CMP-011](records/CMP-011.json) | component | accepted | Headless C++ physical-project index | A standard-library-only Python process emits deterministic JSON for project files, inferred components, compilation profiles, direct include provenance, CMake File API targets, target consumers, component dependencies, and observed cycles; Neovim is a read-only client. |

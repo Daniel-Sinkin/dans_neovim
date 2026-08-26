@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "records_sha256": "14618b5b1a3729bfd8c4bb0e0d40fb640b29a775a06cf846005d607593b1186e",
+  "records_sha256": "4b69927fc45b8264bf9b722e4722cd57a1037a83c6018e0858faa6a4ad206999",
   "record_count": 69,
   "records": [
     {
@@ -903,11 +903,12 @@
       "kind": "component",
       "status": "observed",
       "title": "First-party Neovim workflow module map",
-      "summary": "The repository is a personal Neovim system whose custom modules extend beyond the C++ frontend into conventional language support, authoring, diagnostics, navigation, profiling, assembly, project indexing, protection, menus, and Julia presentation.",
+      "summary": "The repository is a personal Neovim system whose custom modules extend beyond the C++ frontend into conventional language support, authoring, diagnostics, navigation, profiling, assembly, project indexing, protection, menus, Julia presentation, and repository-pinned formatting.",
       "scope": [
         "project-layout",
         "neovim-config",
-        "first-party-modules"
+        "first-party-modules",
+        "formatting"
       ],
       "tags": [
         "module-map",
@@ -916,7 +917,9 @@
         "C++",
         "C#",
         "Python",
-        "Julia"
+        "Julia",
+        "clang-format",
+        "JuliaFormatter"
       ],
       "relations": [
         {

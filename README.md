@@ -131,6 +131,30 @@ The contract and ownership are recorded in
 [BHV-016](knowledge/records/BHV-016.json), and
 [CMP-014](knowledge/records/CMP-014.json).
 
+## Repository-pinned formatting
+
+Files inside `tensor-network-cluster/cuQuantumNaturalfPEPSJuliaRewrite.jl/`
+use that repository's exact formatter toolchain. Saving C, C++, or CUDA below
+`cuda/` runs Clang Format 20.1.8 with the shipped `.clang-format`. Saving Julia
+below `src/` runs JuliaFormatter 2.1.6 from the committed `tools/format-env/`
+environment with the shipped `.JuliaFormatter.toml` settings. `<leader>f` uses
+the same routes explicitly.
+
+Language-server formatting is disabled for those buffers so clangd and julials
+cannot substitute different formatter versions. Other repositories keep their
+existing LSP formatting behavior, and frozen `deliverables/`, `third_party/`,
+`attic/`, and `experiments/` trees do not inherit the rewrite formatter.
+
+The Julia environment needs one initial instantiation from the project root.
+On a cluster, run this through the repository's required CPU allocation.
+
+```sh
+julia --project=tools/format-env -e 'using Pkg; Pkg.instantiate()'
+```
+
+The routing and scope contract is covered by `tests/formatting_spec.lua` and
+recorded in [CMP-008](knowledge/records/CMP-008.json).
+
 ## Markdown and LaTeX
 
 Ordinary `.md`, `.markdown`, and `.mdx` buffers are literal source views. Code
@@ -248,6 +272,8 @@ in [CMP-004](knowledge/records/CMP-004.json).
 - A .NET SDK with `dotnet` on `PATH` for the Roslyn C# language server. Mason
   manages Roslyn itself after that prerequisite is present.
 - Python 3; Mason manages BasedPyright in its isolated package environment.
+- Clang Format 20.1.8 and Julia with the repository's `tools/format-env/`
+  instantiated for exact `tensor-network-cluster` rewrite formatting.
 - A TeX distribution with `latexmk` for compilation and `latexindent` for manual
   formatting. VimTeX can fall back to the system PDF opener; Okular is preferred
   on this host, and texlab is managed by Mason.
